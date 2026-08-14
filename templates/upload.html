@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Upload PO{% endblock %}
+{% block content %}
+  <h1>Upload a purchase order</h1>
+  <p class="hint">Drop a clean PDF or a photographed/scanned PO (PDF, PNG, JPG). Clean PDFs are read directly; scans go through OCR automatically.</p>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <form method="post" enctype="multipart/form-data" class="upload-form">
+    <input type="file" name="po_file" accept=".pdf,.png,.jpg,.jpeg" required>
+    <button type="submit" class="btn">Upload &amp; extract</button>
+  </form>
+{% endblock %}

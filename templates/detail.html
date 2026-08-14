@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}PO {{ po.po_number or po.id }} — PO Delivery Tracker{% endblock %}
+{% block content %}
+  <h1>PO {{ po.po_number or ("#" ~ po.id) }}</h1>
+  <dl class="po-meta">
+    <dt>PO Date</dt><dd>{{ po.po_date or "—" }}</dd>
+    <dt>GST</dt><dd>{{ po.gst_percent ~ "%" if po.gst_percent is not none else "—" }}</dd>
+    <dt>Validity</dt><dd>{{ po.validity or "—" }}</dd>
+    <dt>Source file</dt><dd>{{ po.source_filename }} ({{ po.extraction_source }})</dd>
+    <dt>Current stage</dt><dd><span class="stage-pill">{{ po.current_stage_name }}</span></dd>
+  </dl>
+
+  <h2>Line items</h2>
+  {% if line_items %}
+  <table>
+    <thead><tr><th>Description</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead>
+    <tbody>
+      {% for item in line_items %}
+      <tr>
+        <td>{{ item.description }}</td>
+        <td>{{ item.quantity }}</td>
+        <td>{{ item.rate }}</td>
+        <td>{{ "%.2f"|format(item.quantity * item.rate) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No line items were parsed from this file.</p>
+  {% endif %}
+
+  <h2>Advance stage</h2>
+  <form method="post" action="{{ url_for('advance', po_id=po.id) }}" class="stage-form">
+    <select name="stage_id">
+      {% for s in stages %}
+      <option value="{{ s.id }}" {{ "selected" if s.id == po.current_stage_id else "" }}>{{ s.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn">Update stage</button>
+  </form>
+
+  <h2>Audit trail</h2>
+  <ul class="history">
+    {% for h in history %}
+    <li>{{ h.changed_at }} &mdash; {{ h.stage_name }}</li>
+    {% endfor %}
+  </ul>
+{% endblock %}
